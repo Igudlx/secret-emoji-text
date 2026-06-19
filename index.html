@@ -1,74 +1,83 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Single Emoji Injector</title>
+    <title>Emoji Injector</title>
     <style>
         body {
             font-family: Arial, sans-serif;
-            max-width: 700px;
+            max-width: 800px;
             margin: 40px auto;
+            padding: 20px;
         }
 
         textarea {
             width: 100%;
             height: 120px;
+            margin-bottom: 10px;
         }
 
         button {
-            margin-top: 10px;
             padding: 10px 20px;
+            margin-right: 10px;
+            cursor: pointer;
         }
 
         #output {
             margin-top: 20px;
-            font-size: 50px;
-            word-break: break-all;
+            border: 1px solid #ccc;
+            padding: 15px;
+            min-height: 100px;
+            word-wrap: break-word;
+            font-size: 20px;
         }
     </style>
 </head>
 <body>
 
-<h2>Single Emoji Injector</h2>
+<h1>Emoji Injector</h1>
 
-<textarea id="message" placeholder="Type a message..."></textarea>
+<textarea id="message" placeholder="Type your message here..."></textarea>
+
 <br>
-<button onclick="inject()">Inject</button>
-<button onclick="copyEmoji()">Copy Emoji</button>
+
+<button onclick="injectMessage()">Inject</button>
+<button onclick="copyOutput()">Copy Emoji Output</button>
 
 <div id="output"></div>
 
 <script>
-const BASE_EMOJI = "😀";
-
-// Encodes text into invisible variation selectors
-function encode(text) {
-    let result = BASE_EMOJI;
+function textToEmoji(text) {
+    let result = "";
 
     for (let i = 0; i < text.length; i++) {
-        const code = text.charCodeAt(i);
+        let binary = text.charCodeAt(i).toString(2).padStart(8, "0");
 
-        // Split into 2 bytes
-        const high = (code >> 8) & 255;
-        const low = code & 255;
-
-        result += String.fromCodePoint(0xFE00 + high);
-        result += String.fromCodePoint(0xFE00 + low);
+        for (let bit of binary) {
+            result += bit === "0" ? "😀" : "😎";
+        }
     }
 
     return result;
 }
 
-function inject() {
-    const msg = document.getElementById("message").value;
-    document.getElementById("output").textContent = encode(msg);
+function injectMessage() {
+    const text = document.getElementById("message").value;
+    const emojiOutput = textToEmoji(text);
+
+    document.getElementById("output").textContent = emojiOutput;
 }
 
-function copyEmoji() {
+function copyOutput() {
     const output = document.getElementById("output").textContent;
 
+    if (!output) {
+        alert("Nothing to copy!");
+        return;
+    }
+
     navigator.clipboard.writeText(output)
-        .then(() => alert("Copied!"))
-        .catch(() => alert("Copy failed."));
+        .then(() => alert("Emoji output copied!"))
+        .catch(() => alert("Failed to copy."));
 }
 </script>
 
