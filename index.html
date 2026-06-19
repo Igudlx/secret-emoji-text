@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Emoji Injector</title>
+    <title>Emoji Cipher Injector</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -14,12 +14,14 @@
             width: 100%;
             height: 120px;
             margin-bottom: 10px;
+            font-size: 16px;
         }
 
         button {
             padding: 10px 20px;
             margin-right: 10px;
             cursor: pointer;
+            margin-top: 5px;
         }
 
         #output {
@@ -27,47 +29,83 @@
             border: 1px solid #ccc;
             padding: 15px;
             min-height: 100px;
-            word-wrap: break-word;
-            font-size: 20px;
+            word-break: break-word;
+            font-size: 22px;
+        }
+
+        .label {
+            margin-top: 10px;
+            font-weight: bold;
         }
     </style>
 </head>
 <body>
 
-<h1>Emoji Injector</h1>
+<h1>Emoji Cipher Injector</h1>
 
+<div class="label">Message Input</div>
 <textarea id="message" placeholder="Type your message here..."></textarea>
 
 <br>
 
-<button onclick="injectMessage()">Inject</button>
-<button onclick="copyOutput()">Copy Emoji Output</button>
+<button onclick="inject()">Inject</button>
+<button onclick="copyEmoji()">Copy Emoji Output</button>
+<button onclick="decode()">Decode Output</button>
 
+<div class="label">Emoji Output</div>
 <div id="output"></div>
 
+<div class="label">Decoded Output</div>
+<div id="decoded"></div>
+
 <script>
-function textToEmoji(text) {
-    let result = "";
+// ===========================
+// ENCODER
+// ===========================
+function encodeToEmoji(text) {
+    let output = "";
 
     for (let i = 0; i < text.length; i++) {
-        let binary = text.charCodeAt(i).toString(2).padStart(8, "0");
+        const binary = text.charCodeAt(i)
+            .toString(2)
+            .padStart(8, "0");
 
-        for (let bit of binary) {
-            result += bit === "0" ? "😀" : "😎";
+        for (const bit of binary) {
+            output += bit === "0" ? "😀" : "😎";
         }
     }
 
-    return result;
+    return output;
 }
 
-function injectMessage() {
+// ===========================
+// DECODER
+// ===========================
+function decodeFromEmoji(emojis) {
+    const bits = emojis
+        .replace(/😀/g, "0")
+        .replace(/😎/g, "1");
+
+    let text = "";
+
+    for (let i = 0; i + 8 <= bits.length; i += 8) {
+        const byte = bits.substring(i, i + 8);
+        text += String.fromCharCode(parseInt(byte, 2));
+    }
+
+    return text;
+}
+
+// ===========================
+// UI FUNCTIONS
+// ===========================
+function inject() {
     const text = document.getElementById("message").value;
-    const emojiOutput = textToEmoji(text);
-
-    document.getElementById("output").textContent = emojiOutput;
+    const encoded = encodeToEmoji(text);
+    document.getElementById("output").textContent = encoded;
 }
 
-function copyOutput() {
+function copyEmoji() {
     const output = document.getElementById("output").textContent;
 
     if (!output) {
@@ -76,8 +114,14 @@ function copyOutput() {
     }
 
     navigator.clipboard.writeText(output)
-        .then(() => alert("Emoji output copied!"))
-        .catch(() => alert("Failed to copy."));
+        .then(() => alert("Emoji copied!"))
+        .catch(() => alert("Copy failed."));
+}
+
+function decode() {
+    const output = document.getElementById("output").textContent;
+    const decoded = decodeFromEmoji(output);
+    document.getElementById("decoded").textContent = decoded;
 }
 </script>
 
